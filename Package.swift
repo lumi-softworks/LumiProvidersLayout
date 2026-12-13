@@ -114,5 +114,9 @@ let package = Package(
             name: "LayoutToastTests",
             dependencies: ["LayoutToast"]
         ),
+        .testTarget(
+            name: "LayoutToolbarTests",
+            dependencies: ["LayoutToolbar"]
+        ),
     ]
 )
