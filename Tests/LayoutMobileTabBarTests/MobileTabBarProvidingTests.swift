@@ -303,4 +303,96 @@ struct MobileTabBarProvidingTests {
         #expect(provider.items.map(\.id) == ["b", "c"])
         #expect(provider.activeTabID == "b")
     }
+
+    @Test("激活 nil 会失活当前标签并清空选中态")
+    func activatingNilClearsSelection() {
+        let provider = DefaultMobileTabBarProviding()
+        var events: [String] = []
+
+        provider.addItems([
+            MobileTabBarItem(
+                id: "a",
+                title: "A",
+                systemImage: "circle",
+                makeContent: { AnyView(EmptyView()) },
+                activate: { events.append("activate-a") },
+                deactivate: { events.append("deactivate-a") }
+            ),
+        ])
+        provider.activateTab(id: "a")
+        provider.activateTab(id: nil)
+
+        #expect(events == ["activate-a", "deactivate-a"])
+        #expect(provider.activeTabID == nil)
+    }
+
+    @Test("重新注册选中标签会重放失活与激活并保留选中态")
+    func reregisteringActiveItemReplaysActivation() {
+        let provider = DefaultMobileTabBarProviding()
+        var events: [String] = []
+
+        func makeItem(title: String) -> MobileTabBarItem {
+            MobileTabBarItem(
+                id: "a",
+                title: title,
+                systemImage: "circle",
+                makeContent: { AnyView(EmptyView()) },
+                activate: { events.append("activate-a") },
+                deactivate: { events.append("deactivate-a") }
+            )
+        }
+
+        provider.addItems([makeItem(title: "A")])
+        provider.activateTab(id: "a")
+
+        provider.addItems([makeItem(title: "A2")])
+
+        #expect(events == ["activate-a", "deactivate-a", "activate-a"])
+        #expect(provider.activeTabID == "a")
+        #expect(provider.items.count == 1)
+        #expect(provider.items.first?.title == "A2")
+    }
+
+    @Test("撤回不存在的标签不产生事件与回调")
+    func removingUnknownItemsIsIgnored() {
+        let provider = DefaultMobileTabBarProviding()
+        var events: [MobileTabBarEvent] = []
+        var deactivations = 0
+
+        provider.addItems([
+            MobileTabBarItem(
+                id: "a",
+                title: "A",
+                systemImage: "circle",
+                makeContent: { AnyView(EmptyView()) },
+                deactivate: { deactivations += 1 }
+            ),
+        ])
+        provider.activateTab(id: "a")
+        let handle = provider.addMobileTabBarObserver { events.append($0) }
+
+        provider.removeItems(ids: ["missing"])
+
+        #expect(provider.items.map(\.id) == ["a"])
+        #expect(provider.activeTabID == "a")
+        #expect(events.isEmpty)
+        #expect(deactivations == 0)
+        handle.cancel()
+    }
+
+    @Test("底部栏只在两个及以上标签时渲染")
+    func showsTabBarOnlyWithMultipleTabs() {
+        let provider = DefaultMobileTabBarProviding()
+
+        #expect(provider.showsTabBar == false)
+
+        provider.addItems([item("a")])
+        #expect(provider.showsTabBar == false)
+
+        provider.addItems([item("b")])
+        #expect(provider.showsTabBar == true)
+
+        provider.removeItems(ids: ["b"])
+        #expect(provider.showsTabBar == false)
+    }
 }
