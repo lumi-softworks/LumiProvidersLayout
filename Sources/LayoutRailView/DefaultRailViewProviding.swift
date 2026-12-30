@@ -320,11 +320,11 @@ public final class DefaultRailViewProviding: RailViewProviding {
 /// 完全一致：
 /// - 顶层 `VStack(spacing: 0)`：标签栏 + 内容区（无自带右侧分隔线，
 ///   分隔线由宿主的 `HSplitView` / `AppDivider` 提供）；
-/// - 标签栏复用 `AppToolbarContainer`（height 40、`.panel` 背景、
+/// - 标签栏复用 `AppToolbarContainer`（height 40、`theme.background` 背景、
 ///   上下 8 / 左右 10 内边距）+ `AppTabBar(showText: false)`（图标式），
-///   并带 `borderBottom` + `shadowMd`；仅在 tab 数量大于一个时显示；
+///   并带 `borderBottom` 分隔线（无投影）；仅在 tab 数量大于一个时显示；
 /// - 内容区直接渲染激活 tab 视图（`.id` 保持切换动画），无内容时不渲染视图；
-/// - 整栏 `minWidth 200`、背景 `theme.surface`。
+/// - 整栏 `minWidth 200`、背景 `theme.background`（框架层底色，与编辑器 `theme.surface` 分层）。
 private struct RailView: View {
     let provider: DefaultRailViewProviding
     @LumiTheme private var theme
@@ -370,7 +370,7 @@ private struct RailView: View {
                 RailBottomView(items: provider.bottomItems)
             }
             .frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.surface)
+            .background(theme.background)
         } else if visibleTabs.isEmpty {
             EmptyView()
         } else {
@@ -379,7 +379,7 @@ private struct RailView: View {
                 if let firstTab = visibleTabs.first, visibleTabs.count > 1 {
                     AppToolbarContainer(
                         height: 40,
-                        backgroundStyle: .panel,
+                        backgroundStyle: .custom(theme.background),
                         padding: EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 10)
                     ) {
                         AppTabBar(
@@ -394,7 +394,6 @@ private struct RailView: View {
                         )
                     }
                     .borderBottom()
-                    .shadowMd()
                 }
 
                 // 内容区：激活 tab 视图；未命中时回退首个 tab。
@@ -412,7 +411,7 @@ private struct RailView: View {
                 RailBottomView(items: provider.bottomItems)
             }
             .frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.surface)
+            .background(theme.background)
         }
     }
 }

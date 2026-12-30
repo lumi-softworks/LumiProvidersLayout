@@ -96,7 +96,7 @@ let package = Package(
         ),
         .testTarget(
             name: "LayoutRailViewTests",
-            dependencies: ["LayoutRailView"]
+            dependencies: ["LayoutRailView", .product(name: "LumiUI", package: "LumiUI")]
         ),
         .testTarget(
             name: "LayoutRootViewTests",
@@ -108,7 +108,7 @@ let package = Package(
         ),
         .testTarget(
             name: "LayoutStatusBarTests",
-            dependencies: ["LayoutStatusBar"]
+            dependencies: ["LayoutStatusBar", .product(name: "LumiUI", package: "LumiUI")]
         ),
         .testTarget(
             name: "LayoutToastTests",

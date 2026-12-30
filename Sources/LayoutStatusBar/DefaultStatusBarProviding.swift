@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// 视觉与旧版 GitOK 状态栏对齐：
 /// - 高度 28pt，三段式布局（leading / center / trailing，段间 Spacer）；
-/// - 背景使用 `theme.surface`，顶部 1px 主题分隔线；
+/// - 背景使用 `theme.background`（框架层底色），顶部 1px 主题分隔线；
 /// - 前景 `theme.statusBarItemForeground`。
 @MainActor
 public final class DefaultStatusBarProviding: StatusBarProviding, ObservableObject {
@@ -62,7 +62,7 @@ private struct StatusBarView: View {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background {
-                theme.surface.opacity(0.96)
+                theme.background
             }
             .overlay(alignment: .top) {
                 Rectangle()
