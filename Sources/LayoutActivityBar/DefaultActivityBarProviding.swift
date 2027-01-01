@@ -94,6 +94,8 @@ private struct ActivityBarView: View {
     @State private var observerHandle: (any ActivityBarObserverHandle)?
 
     var body: some View {
+        // 订阅 provider 事件但不改变视图 identity，保留子树状态。
+        let _ = observationRevision
         Group {
             if provider.shouldDisplayActivityBar {
                 VStack(spacing: 6) {
@@ -121,7 +123,6 @@ private struct ActivityBarView: View {
                 }
             }
         }
-        .id(observationRevision)
         .onAppear {
             guard observerHandle == nil else { return }
             observerHandle = provider.addActivityBarObserver { _ in

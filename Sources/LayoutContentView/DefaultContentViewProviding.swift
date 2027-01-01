@@ -131,6 +131,9 @@ private struct ContentHostView: View {
     @State private var observerHandle: (any ContentViewObserverHandle)?
 
     var body: some View {
+        // 读取 revision 以订阅 provider 事件，但不把它绑到视图 id 上，
+        // 否则每次通知都会销毁重建内容区 NSView 与插件视图内部状态。
+        let _ = observationRevision
         Group {
             if let contentView = provider.renderedContent {
                 contentView
@@ -139,7 +142,6 @@ private struct ContentHostView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .id(observationRevision)
         .onAppear {
             guard observerHandle == nil else { return }
             observerHandle = provider.addContentViewObserver { _ in

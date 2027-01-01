@@ -213,6 +213,8 @@ private struct ToolbarView: View {
     }
 
     var body: some View {
+        // 仅触发 body 重算，不改动视图 identity，保留工具栏子视图与内部状态。
+        let _ = observationRevision
         let items = provider.visibleToolbarItems
         let leading = items.filter { $0.placement == .leading }
         let center = items.filter { $0.placement == .center }
@@ -254,7 +256,6 @@ private struct ToolbarView: View {
             .frame(height: height)
             .frame(maxWidth: .infinity)
         }
-        .id(observationRevision)
         .foregroundStyle(theme.textPrimary)
         .onAppear {
             guard observerHandle == nil else { return }
